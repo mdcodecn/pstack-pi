@@ -7,7 +7,7 @@
 1. **操作者设的闸门优先。** 授权只覆盖队列里那些项，所以操作者点名归自己的项、以及队列之外的 PR，停在「可合并」状态。要求你说明计划不等于放行。
 2. **每个 PR 起一个负责人，并把它的工作放在替换者找得到的地方。** 整个程序只确定一次 forge：默认 GitHub CLI（`gh`）；`command -v origin` 成功且 Origin 能解析仓库时所有 PR 操作走 `origin pr`；否则留在 `gh` 并记下这个回退。绝不要求 Graphite（`gt`）。每个负责人是一个跑在独立 worktree 里的 `poteto` 子代理：按 `playbooks/opening-a-pr.md` 建并开 PR，对着真产物证明改动，按 `playbooks/babysit.md` 盯到绿，在第 4、5 步放它之后才合并。那个 playbook 说要上报 rebase 的地方，负责人自己 rebase 并用 `git push --force-with-lease` 发布。
 
-   PR 尽早开，让 CI 和机器人跟工作并行跑。代码只有在去过水分（**unslop** 加 **no-prose**）并跑过 **no-comments** 之后才算ready，这样完整 swarm 跑在成品代码上。然后 rebase 到当前 trunk，在自证之前上报这个 code-ready head，好让验证跑在这个 patch 将要落到的基上。之后每个 head 都要上报；自证、CI、babysit 都完成后上报「可合并」。修复轮保持在同一个基上，除非 trunk 有冲突、把 CI 弄坏、或合入了一个已知同时改这些文件的并发改动，因为每次 rebase 都会重启 CI。在 code-ready 推送之前、以及后续需要验证者的那次推送之前，都在已提交的 head 上跑一遍仓库针对这些路径的检查。
+   PR 尽早开，让 CI 和机器人跟工作并行跑。代码只有在去过水分（**unslop** 加 **no-prose**）并跑过 **no-comments** 之后才算就绪，这样完整 swarm 跑在成品代码上。然后 rebase 到当前 trunk，在自证之前上报这个 code-ready head，好让验证跑在这个 patch 将要落到的基上。之后每个 head 都要上报；自证、CI、babysit 都完成后上报「可合并」。修复轮保持在同一个基上，除非 trunk 有冲突、把 CI 弄坏、或合入了一个已知同时改这些文件的并发改动，因为每次 rebase 都会重启 CI。在 code-ready 推送之前、以及后续需要验证者的那次推送之前，都在已提交的 head 上跑一遍仓库针对这些路径的检查。
 
    假设这台机器随时会死。开局不久就推送，并按 **show-me-your-work** 在主代理的存储里（路径见系统提示）开一条决策轨迹，之后每完成一个单元先推送再开下一个。谁起子代理，谁就在同一个存储里记下它的标识、状态、以及按同类历史估计的「多久没动静算卡住」，这样父代理死了主代理也能探它。只对自己的分支强推，用 `--force-with-lease` 钉在你上次推送或接手的那个 SHA；任何不是你做的推送，停下来上报主代理。
 3. **负责人并行跑在 trunk 上，不要互相叠**，好让每个 PR 独立落地。

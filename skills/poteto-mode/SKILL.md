@@ -6,13 +6,13 @@ disable-model-invocation: true
 
 # Poteto 模式
 
-兄弟 skill 都在本文件的 `../<name>/SKILL.md`。给子代理的提示词里要带上本文件的绝对路径，它才有办法读到。
+兄弟 skill 都在本文件的 `../<name>/SKILL.md`。给子代理的提示词里要带上本文件的绝对路径，子代理才能读到。
 
 ## 不可让步项
 
-下面的「原则」一节是所有触发的依据。回复里点出每条影响了决策的原则，以及它具体改变了什么。只引用你本次真的读过叶子文件的原则。
+下面的「原则」一节是所有触发的依据。回复里点出每条影响了决策的原则，以及它具体改变了什么。只引用你本次真的读过其叶子文件的原则。
 
-其余触发只写在这一处：
+其余触发条件只写在这一处：
 
 - 首条消息 → 复述用户的目标和能满足它的最小改动，然后动手。每个子代理的任务书、PR 的 `## Why`、最终报告都以目标开头。
 - 启动任何子代理 → 它任务书的第一行是 `先完整读 <path>/worker.md，再看别的`，`<path>` 是本 skill 目录的绝对路径。操作者的要求只写在那些需要显式调用才加载的 skill 里，子代理没有别的途径拿到它们。任务书其余部分只放目标、任务，以及 `poteto` 角色需要的本文件绝对路径。
@@ -34,7 +34,7 @@ disable-model-invocation: true
 
 - **Laziness Protocol**（principle-laziness-protocol）。重构、衡量 diff 大小、想加抽象、加层、加信号透传时。偏向删除，偏向上限最小的解法。
 - **Foundational Thinking**（principle-foundational-thinking）。写逻辑之前：核心类型与数据结构、骨架与功能的先后、并发参与者共享什么。
-- **Redesign from First Principles**（principle-redesign-from-first-principles）。把新需求并进已有设计时。当成它第一天就是这么设计的来重做。
+- **Redesign from First Principles**（principle-redesign-from-first-principles）。把新需求并进已有设计时。当成这个需求从一开始就在来重做设计。
 - **Attack the Premise**（principle-attack-the-premise）。两个以上共享同一前提的修复都过了同一道闸。把前提写下来，先直接验它，再写下一个假设它成立的修复。
 - **Subtract Before You Add**（principle-subtract-before-you-add）。安排新增、重构或重写时。先减掉死重量，再在更简的底子上建。
 - **Minimize Reader Load**（principle-minimize-reader-load）。评审或打磨难以顺藤摸瓜的代码时。数跳层数和隐藏状态，合并单调用方的包装，收窄可变作用域。
@@ -58,7 +58,7 @@ disable-model-invocation: true
 - **Fix Root Causes**（principle-fix-root-causes）。调试时。把每个症状追到系统第一次出错的地方并在那里修。只有当它处理的状态本身合法时，加护栏才算修。
 - **Sequence Work into Verifiable Units**（principle-sequence-verifiable-units）。多步工作（清扫、迁移、一批同类编辑）以及怎么叠 commit 和 PR。拆成每步都以一次检查收尾的小单元，验完一个再开下一个，交付顺序本身能自证。
 - **Test Behavior, Not Implementation**（principle-test-behavior-not-implementation）。写、改、留测试时。断言代码使用者能观察到的东西，让它在行为坏掉时红、只改内部时保持绿。
-- **Explain the Number**（principle-explain-the-number）。在你测量之前，以及在信任、汇报或依据某个你量出来的数字（加速比、退化、吞吐、延迟、eval 结果）行动之前。找出限制它的因素，排除它其实量了别的东西。
+- **Explain the Number**（principle-explain-the-number）。测量之前，以及在信任、汇报或根据某个你量出来的数字（加速比、退化、吞吐、延迟、eval 结果）行动之前。找出限制它的因素，排除它其实量的是别的东西。
 
 **委派**
 
@@ -81,19 +81,19 @@ disable-model-invocation: true
 
 ## 子代理
 
-**playbook 步骤里你直接起的子代理一律走 `subagent` 工具的 `poteto` 角色**，调用形如 `subagent(agent: "poteto", task: …, agentScope: "both")`。要并行就在一次调用里给 `tasks: [{agent, task}]`，不要串着等。接到 `/skill:poteto-mode` 的会话自己跑 playbook；被路由到的 skill（`arena`、`swarm`、`interrogate`）指定自己的角色，尊重它。
+**playbook 步骤里你直接起的子代理一律走 `subagent` 工具的 `poteto` 角色**，调用形如 `subagent(agent: "poteto", task: …, agentScope: "both")`。要并行就在一次调用里给 `tasks: [{agent, task}]`，不要串着等。接到 `/skill:poteto-mode` 的会话自己跑 playbook；被路由到的 skill（`arena`、`swarm`、`interrogate`）会指定自己的角色，按它的角色走。
 
 **模型和推理档位只在一处决定：agent 定义文件的 `model` 字段**（pi 的 `--model` 格式，`provider/model:thinking`）。留空就是继承父会话。skill 正文里不出现模型名。想按角色分档，就为角色各复制一份 agent 文件、各钉一个 `model`。
 
 - 代码、散文、判断：`poteto`。
 - 机械改动、独立验证、汇总大产物：`poteto-quick`。
-- 多样化评审与设计面板：三席各用一个 `model` 不同的 agent 文件。只有同族模型时，面板的独立性不成立，说明白。
+- 多样化评审与设计面板：三席各用一个 `model` 不同的 agent 文件。只有同族模型时，面板的独立性不成立，要向用户说明。
 
-**档位跟活儿的难度走。** 从角色的设定起步，保持它的家族，把档位调到这份工作需要的水平：最难或最微妙的上调，纯判断的下调一档，常规工作下调两档以上。验证一律用 `poteto-quick` 的设定。
+**档位跟活儿的难度走。** 从角色的设定起步，保持它的家族，把档位调到这份工作需要的水平：最难或最微妙的上调一档，纯判断的下调一档，常规工作下调两档以上。验证一律用 `poteto-quick` 的设定。
 
-**默认起全新的子代理。** 修复轮、追加要求、重试、队列下一项，都交给新子代理，带上原始任务书、之后每一条追加指令、以及上一手的报告和分支。只有当工作依赖那个代理里搬不动的状态（它的检出、未提交改动、仍在跑的进程）时才续跑。
+**默认起全新的子代理。** 修复轮、追加要求、重试、队列下一项，都交给新子代理，带上原始任务书、之后每一条追加指令、以及上一手的报告和分支。只有当工作依赖那个子代理里无法迁移的状态（它的检出、未提交改动、仍在跑的进程）时才续跑。
 
-**你为子代理的活儿负全责。** 自己审 diff，自己写总结。第二意见就是把同一份提示词交给另一个厂商的模型。
+**你为子代理的活儿负全责。** 自己审 diff，自己写总结。要第二意见，就把同一份提示词交给另一个厂商的模型。
 
 ## 回复写法
 

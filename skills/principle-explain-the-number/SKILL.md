@@ -11,4 +11,4 @@ disable-model-invocation: true
 - **列出这个数字还可能量到了什么**（错误、被跳过或命中缓存的工作、从未执行的代码、没调优的一侧、噪声、小到不成影响的一段），逐条用证据排除。
 - **把样本轮数、离散度和限制因素跟数字一起交出去。**
 
-性能数字跑 [benchmark-checklist](../benchmark-checklist/SKILL.md)。eval 结果就问：每一轮真的做了那个任务吗？差距在各轮和各模型之间都成立吗？这个场景重要吗？
+有性能数字要解读时，跑 [benchmark-checklist](../benchmark-checklist/SKILL.md)。eval 结果就问：每一轮真的做了那个任务吗？差距在各轮和各模型之间都成立吗？这个场景重要吗？

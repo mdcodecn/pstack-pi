@@ -1,6 +1,6 @@
 ---
 name: swarm
-description: "扇出 N 个并行工作者，收干，交回一份汇报。用于 /skill:swarm、需要并行覆盖、竞速、压力测试或大范围探查的活。"
+description: "扇出 N 个并行工作者，汇总结果，交回一份汇报。用于 /skill:swarm、需要并行覆盖、竞速、压力测试或大范围探查的活。"
 ---
 
 # Swarm（扇出）

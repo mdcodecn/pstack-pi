@@ -188,7 +188,7 @@ const userSchema: z.ZodType<User> = z.object({ id: z.string(), name: z.string() 
 
 - 缺判别式：加一个，改成可辨识联合。
 - 来源类型过宽（例如 `Record<string, unknown>`）：收窄它。
-- 未类型的边界：用拥有这个形状的 schema 解析。确实没有 schema 才加一个。
+- 未经类型的边界：用拥有这个形状的 schema 解析。确实没有 schema 才加一个。
 - 真的无法表达：用品牌类型或 `satisfies`。
 
 ## 收窄的顺序
