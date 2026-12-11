@@ -2,12 +2,12 @@
 
 把 pstack（Lauren Tan 的 Cursor 插件，v0.15.51）里能跨宿主成立的工程工作流搬到 pi，正文改写成中文，宿主机制换成 pi 的等价物。
 
-根目录的 `SKILL.md` 是 SkillHub 发布清单（`slug: pstack-pi`）。pi 加载的是 `skills/` 下的各个目录。
+根目录的 `SKILL.md` 既写 SkillHub 要求的 `slug/displayName/version/summary/license`，也写 Agent Skills 要求的 `name/description`（平台会校验后两者）。pi 安装时按 `package.json` 只扫 `skills/`，这个根文件当索引用，`pi --skill ./SKILL.md` 也能直接加载。
 
 ## 结构
 
 ```
-SKILL.md              # SkillHub 清单，不含 pi 需要的 description，pi 会跳过它
+SKILL.md              # 包级索引：SkillHub 字段加 name/description，仅 /skill:pstack-pi 可用
 package.json          # pi package 清单，pi.skills = ./skills
 skills/               # 48 个 skill
   poteto-mode/        # 入口：不可让步项、24 条原则索引、子代理规则、22 个 playbook
