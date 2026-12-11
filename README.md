@@ -19,12 +19,12 @@ skills/               # 48 个 skill
   architect/ arena/ swarm/ interrogate/ no-comments/  # 委派与评审
   unslop/ technical-writing/ no-prose/ ...            # 表达与纪律
 .pi/agents/           # pi 子代理定义：poteto、poteto-quick、comment-sicko
-LICENSE               # 上游 pstack 的 MIT 声明
+LICENSE.md            # 上游 pstack 的 MIT 声明
 ```
 
 ## 源与许可
 
-上游是 Lauren Tan（poteto）的 pstack v0.15.51，https://github.com/cursor/plugins/tree/main/pstack 。本包是它的衍生作品，沿用上游 MIT 许可，版权声明见 `LICENSE`。中文改写、pi 机制适配、以及删掉的那 12 个 skill 的取舍判断由本仓库作出。
+上游是 Lauren Tan（poteto）的 pstack v0.15.51，https://github.com/cursor/plugins/tree/main/pstack 。本包是它的衍生作品，沿用上游 MIT 许可，版权声明见 `LICENSE.md`。中文改写、pi 机制适配、以及删掉的那 12 个 skill 的取舍判断由本仓库作出。
 
 ## 装到 pi
 
