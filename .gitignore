@@ -1,0 +1,10 @@
+# watch-pr 首次运行会由 bun 自动生成，两者都不该进版本库，也不该进发布包
+skills/**/node_modules/
+skills/**/bun.lock
+.DS_Store
+
+# 个人全局 gitignore 把 .pi 整目录排除，而 .pi/agents 是必须发布的子代理定义。
+# 先放行目录本身再逐层反排除，否则以后新增的 agent 文件会静默不进版本库。
+!.pi/
+.pi/*
+!.pi/agents/

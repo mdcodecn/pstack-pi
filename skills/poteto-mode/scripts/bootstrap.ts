@@ -17,8 +17,6 @@ const installKeyPath = join(
 function currentInstallKey(): string {
   return createHash("sha256")
     .update(readFileSync(join(scriptsDirectory, "package.json")))
-    .update("\0")
-    .update(readFileSync(join(scriptsDirectory, "bun.lock")))
     .digest("hex");
 }
 
@@ -32,21 +30,17 @@ export function ensureDependenciesInstalled(): void {
     return;
   }
 
-  const result = Bun.spawnSync(
-    [process.execPath, "install", "--frozen-lockfile"],
-    { cwd: scriptsDirectory }
-  );
+  // 不带 --frozen-lockfile：包里不含 lockfile，而 package.json 已把 commander 钉到确切版本
+  const result = Bun.spawnSync([process.execPath, "install"], {
+    cwd: scriptsDirectory
+  });
   if (result.exitCode !== 0) {
     process.stdout.write(result.stdout);
     process.stderr.write(result.stderr);
-    throw new Error(
-      `bun install --frozen-lockfile exited with status ${result.exitCode}`
-    );
+    throw new Error(`bun install 退出码 ${result.exitCode}`);
   }
   if (!existsSync(commanderPackagePath)) {
-    throw new Error(
-      "bun install --frozen-lockfile completed without installing commander"
-    );
+    throw new Error("bun install 完成但仍然找不到 commander");
   }
 
   writeFileSync(installKeyPath, `${installKey}\n`);

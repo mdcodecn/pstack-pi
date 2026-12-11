@@ -19,35 +19,46 @@ skills/               # 48 个 skill
   architect/ arena/ swarm/ interrogate/ no-comments/  # 委派与评审
   unslop/ technical-writing/ no-prose/ ...            # 表达与纪律
 .pi/agents/           # pi 子代理定义：poteto、poteto-quick、comment-sicko
+LICENSE               # 上游 pstack 的 MIT 声明
 ```
+
+## 源与许可
+
+上游是 Lauren Tan（poteto）的 pstack v0.15.51，https://github.com/cursor/plugins/tree/main/pstack 。本包是它的衍生作品，沿用上游 MIT 许可，版权声明见 `LICENSE`。中文改写、pi 机制适配、以及删掉的那 12 个 skill 的取舍判断由本仓库作出。
 
 ## 装到 pi
 
-pi 的 skill 发现位置是 `~/.pi/agent/skills/`、项目的 `.pi/skills/`、以及 Agent Skills 的 `~/.agents/skills/` 和 `.agents/skills/`。三种选法：
+从 GitHub 装（一次装完全局可用，靠仓库根 `package.json` 的 `pi.skills` 发现）：
 
 ```bash
-# 1. 当本地 package 装（推荐，一次装完全局可用）
-pi install /Users/mdcode/code/mdcode
+pi install git:github.com/mdcodecn/pstack-pi
+pi list            # 确认已配置
+```
 
-# 2. 只在某个工程里用
-pi --skill /Users/mdcode/code/mdcode/skills/poteto-mode
+本地改完直接验，不用先提交：
 
-# 3. 复制进用户级 skill 目录
+```bash
+pi install ./pstack-pi            # 本地目录当包加载
+pi --skill ./pstack-pi/skills/poteto-mode    # 只试一个
+```
+
+不想用包机制，就复制到 pi 的发现目录：`~/.pi/agent/skills/`、项目的 `.pi/skills/`、以及 Agent Skills 规范的 `~/.agents/skills/` 和 `.agents/skills/`。
+
+```bash
 cp -R skills/* ~/.pi/agent/skills/
 ```
 
-子代理定义必须落到用户级目录，否则 `subagent` 工具找不到 `poteto` 这个角色，会直接报 `Unknown agent`：
+**子代理定义必须单独安装。** pi 的 package 只代理 extensions、skills、prompts、themes 四类资源，`.pi/agents/` 不会被包机制加载。不装它，任何 `subagent(agent: "poteto")` 都会直接报 `Unknown agent`：
 
 ```bash
-ln -s /Users/mdcode/code/mdcode/.pi/agents/poteto.md \
-      /Users/mdcode/code/mdcode/.pi/agents/poteto-quick.md \
-      /Users/mdcode/code/mdcode/.pi/agents/comment-sicko.md \
-      ~/.pi/agent/agents/
+ln -s "$PWD"/.pi/agents/*.md ~/.pi/agent/agents/
 ```
 
-不想建符号链接，就让调用 `subagent` 时带 `agentScope: "both"` 和 `cwd` 指向本仓库根，skill 文本里已经这样写了。
+若你把仓库 clone 在固定位置，也可以不改，只在调用 `subagent` 时带 `agentScope: "both"` 并把 `cwd` 指向仓库根，pi 会从那里向上找到 `.pi/agents/`（需要项目信任）。skill 文本里两种都写了。
 
-验证：在能发现它们的目录里跑 `pi`，看启动诊断（`pi --verbose` 会把告警打出来），再 `/skill:poteto-mode` 试一次。改过 skill 后会话里 `/reload`。
+> 本仓库的 `.gitignore` 里有一段 `!.pi/` 反排除。如果你也用全局 gitignore 屏蔽了 `.pi`，没那几行，子代理定义会被静默忽略、根对不会进版本库。
+
+验证：在能发现它们的目录里跑 `pi --verbose`，看启动诊断有无告警，再 `/skill:poteto-mode` 试一次。改过 skill 后会话里 `/reload`。
 
 ## 谁会被 pi 自动加载
 
@@ -71,7 +82,7 @@ pstack 上游给每个 skill 都写了 `disable-model-invocation: true`，目的
 | Cursor cloud agent、`environment: "cloud"`、`cloud_base_branch` | 本机子代理 + 各自 git worktree（swarm 的隔离靠拆共享，不靠云端） |
 | `~/.cursor/rules/pstack-models.mdc` 的角色模型表 | agent 定义文件的 `model` 字段，`provider/model:thinking` 格式，留空即继承父会话 |
 | 写死的 `claude-opus-5-5-xhigh-fast` 等 slug（散在 10 个文件） | 全部删除，只在一处（agent 文件）设模型；skill 正文不出现模型名 |
-| Cursor 内置 `/loop` | 阻塞式观察脚本（`scripts/watch-pr/watch-pr` 自带轮询）、shell 轮询，或同一轮里按待办连续推进 |
+| Cursor 内置 `/loop` | 阻塞式观察脚本（`bun scripts/watch-pr/watch-pr.ts` 自带轮询）、shell 轮询，或同一轮里按待办连续推进 |
 | `/deslop`、`control-ui`、`control-cli`（cursor-team-kit） | 删除硬引用：提交前用 **unslop** + **no-prose** + **no-comments**；界面取证改为「用本环境可用的驱动手段，缺证据就明说」 |
 | `~/.cursor/projects/*/agent-transcripts` | `~/.pi/agent/sessions/--<工作目录路径，斜杠换横线>--/*.jsonl`，可被 `--session-dir`/`sessionDir` 覆盖 |
 | `AskQuestion` 工具 | 只在不可逆动作时提问；pi 侧对应 `ask_user_question` |
@@ -93,6 +104,6 @@ pstack 上游给每个 skill 都写了 `disable-model-invocation: true`，目的
 
 ## 已知遗留
 
-- `skills/poteto-mode/scripts/package.json` 的包名仍是 `@cursor-skill/poteto-mode-tools`，纯标签，`private: true`，不影响运行。
+- `skills/poteto-mode/scripts/package.json` 的包名仍是 `@cursor-skill/poteto-mode-tools`，是内部目录的 npm 清单名，`private: true`，不影响运行。
 - `scripts/watch-pr/` 里的 GitHub 侧代码仍按作者名识别 Bugbot 与自动化评论（`github.ts`），那是 GitHub 数据的过滤条件，不是宿主 API，保留。
 - pstack 上游的几个原则叶子本身就写得极简（`principle-guard-the-context-window`、`principle-laziness-protocol`、`principle-exhaust-the-design-space` 各只有两三行），移植时按原样翻译，没有补写内容。

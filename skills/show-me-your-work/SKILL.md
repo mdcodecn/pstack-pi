@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 一个 TSV 文件，一行一个决策。每个单元格保持单行。证据是指针，不是散文。
 
-复制 `references/decision-log-template.tsv`（表头那行）来开一份干净的日志。列：
+新建时先把表头写成一行：`ts`、`phase`、`decision`、`why`、`evidence`、`result`，制表符分隔。列：
 
 - **ts.** ISO8601 时间戳。
 - **phase.** 阶段或工作流。
