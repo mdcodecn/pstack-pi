@@ -1,0 +1,10 @@
+{
+  "name": "pstack-pi",
+  "version": "1.0.0",
+  "description": "pstack 的严谨工程工作流，改写为 pi 原生 skill 包：poteto-mode 入口、22 个 playbook、24 条原则叶子、评审与委派编排。",
+  "keywords": ["pi-package", "skills", "pstack", "poteto-mode", "workflow"],
+  "license": "MIT",
+  "pi": {
+    "skills": ["./skills"]
+  }
+}
